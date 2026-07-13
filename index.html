@@ -217,6 +217,7 @@
 
   footer{color:var(--muted);font-size:.78rem;text-align:center;padding:26px 16px 10px;}
   footer .reset{color:var(--muted);text-decoration:underline;background:none;border:0;cursor:pointer;font:inherit;}
+  #saveNote.save-warn{color:#FBBF77;font-weight:500;}
 
   @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
   @keyframes pulse{0%{box-shadow:0 0 0 3px var(--teal),0 0 30px rgba(45,212,191,.7)}100%{box-shadow:0 0 0 3px rgba(45,212,191,0),0 0 0 rgba(45,212,191,0)}}
@@ -249,7 +250,7 @@
     <main class="units" id="units" aria-live="polite"></main>
 
     <footer>
-      Progress saves on this device only.
+      <span id="saveNote">Progress saves on this device only.</span>
       <button class="reset" id="resetBtn" type="button">Reset all progress</button>
     </footer>
   </div>
@@ -696,15 +697,43 @@
   TASKS.forEach(function(t){ byId[t.id] = t; });
 
   function loadDone(){
+    var raw;
     try{
-      var raw = localStorage.getItem(STORE_KEY);
-      if(!raw) return new Set();
+      raw = localStorage.getItem(STORE_KEY);
+    }catch(e){
+      console.warn("Course Sprint: can't read saved progress from this browser.", e);
+      return new Set();
+    }
+    if(!raw) return new Set();
+    try{
       var arr = JSON.parse(raw);
       return new Set(Array.isArray(arr) ? arr : []);
-    }catch(e){ return new Set(); }
+    }catch(e){
+      // Starting fresh is the only sane recovery, but say so -- otherwise a
+      // half-finished course looks identical to a brand-new one, and the next
+      // tick overwrites whatever was left in storage.
+      console.warn("Course Sprint: saved progress was unreadable, starting fresh.", e, raw);
+      return new Set();
+    }
   }
+
+  // A failed write must not pass for a successful one: the footer promises the
+  // ticks are saved, so if storage is full/blocked (private mode, storage off)
+  // the promise gets retracted where the student will actually see it.
+  var saveWarned = false;
   function saveDone(){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(done))); }catch(e){}
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(done)));
+    }catch(e){
+      console.warn("Course Sprint: progress could not be saved.", e);
+      if(saveWarned) return;
+      saveWarned = true;
+      var note = document.getElementById("saveNote");
+      if(note){
+        note.textContent = "⚠ This browser is blocking saves — your ticks will be lost when you close the tab.";
+        note.classList.add("save-warn");
+      }
+    }
   }
   var done = loadDone();
 

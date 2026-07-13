@@ -1,9 +1,20 @@
 import os
 import pathlib
 import re
+import sys
 from playwright.sync_api import sync_playwright
 
-URL = pathlib.Path(r"C:\Users\taylo\course-sprint\index.html").as_uri()
+# The mismatch reports below echo the file chip, which carries an emoji. Piped
+# or redirected stdout on Windows is cp1252, so printing one raises
+# UnicodeEncodeError -- the script would die exactly when it had a failure to
+# report, before printing the results table.
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+# Verify the copy of the page that sits NEXT TO this script. An absolute path
+# here would happily verify some other checkout (a worktree, a clone, a stale
+# copy) and report ALL PASS for code that was never looked at.
+HERE = pathlib.Path(__file__).resolve().parent
+URL = (HERE / "index.html").as_uri()
 
 # The starter-file workspace lives OUTSIDE this repo, so it has to be named.
 # There is more than one copy of java-course on this machine; this is the one
@@ -91,11 +102,25 @@ with sync_playwright() as p:
     check("next btn enabled", page.locator("#nextBtn").is_enabled())
     check("dash shows Unit", "Unit" in page.locator("#dashSub").inner_text())
 
-    # 9. Now complete Greetings, then Next task should target a still-incomplete unlocked task
+    # 9. Now complete Greetings, then Next task should target a still-incomplete
+    #    unlocked task. This block used to assert nothing at all -- it clicked
+    #    through the flow and checked none of what the comment promised, so the
+    #    targeting could break silently. Assert the properties rather than a
+    #    hardcoded id: "first unfinished, unlocked task" is the actual contract.
     page.eval_on_selector("#cbx-u1-build-greetings", "el => el.click()")
     page.wait_for_timeout(100)
     page.eval_on_selector("#nextBtn", "el => el.click()")
     page.wait_for_timeout(400)
+
+    lit = page.eval_on_selector_all(".card.flash", "els => els.map(e => e.id)")
+    check("Next task targets exactly one card", len(lit) == 1)
+    if len(lit) == 1:
+        target = lit[0][len("card-"):]
+        tcbx = page.locator("#cbx-" + target)
+        check("Next task moves past the task just completed",
+              target != "u1-build-greetings")
+        check("Next task targets an unfinished, unlocked task",
+              not tcbx.is_checked() and not tcbx.is_disabled())
 
     # 10. Every watch/install resource link has a real http href + target=_blank
     links = page.locator("a.res")
@@ -200,7 +225,7 @@ with sync_playwright() as p:
         for p_ in mismatched:
             print("   WON'T COMPILE ->", p_)
 
-    page.screenshot(path=r"C:\Users\taylo\course-sprint\_verify_mobile.png", full_page=True)
+    page.screenshot(path=str(HERE / "_verify_mobile.png"), full_page=True)
 
     # 17. REGRESSION: unticking a project re-locks it behind its own gate.
     #     isLocked() exempts anything still done, so removing a project from
@@ -239,6 +264,11 @@ with sync_playwright() as p:
 
     browser.close()
 
+# Check 1 only samples the error list at load time. Errors thrown by any later
+# interaction were printed but counted as nothing, so the run could list real JS
+# exceptions and still announce ALL PASS.
+check("no JS errors during the whole run", not errors)
+
 print("\n=== VERIFICATION RESULTS ===")
 allpass = True
 for name, ok in results:
@@ -250,3 +280,7 @@ if errors:
     for e in errors:
         print("  ", e)
 print("\nOVERALL:", "ALL PASS" if allpass else "SOME FAILED")
+
+# Exit non-zero on failure so a caller (CI, a loop, a person chaining commands)
+# can't read a failed verification as a green one.
+sys.exit(0 if allpass else 1)
