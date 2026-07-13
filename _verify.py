@@ -1,7 +1,46 @@
+import os
 import pathlib
+import re
 from playwright.sync_api import sync_playwright
 
 URL = pathlib.Path(r"C:\Users\taylo\course-sprint\index.html").as_uri()
+
+# The starter-file workspace lives OUTSIDE this repo, so it has to be named.
+# There is more than one copy of java-course on this machine; this is the one
+# the chips are understood to refer to. Override with JAVA_COURSE_ROOT.
+JAVA_COURSE = pathlib.Path(
+    os.environ.get("JAVA_COURSE_ROOT", r"C:\Users\taylo\java-course"))
+
+# The task -> starter file contract, written out independently of index.html so
+# that a swapped or renamed mapping fails loudly instead of matching a count.
+EXPECTED_FILES = {
+    "u1-watch-variables":     "unit1/Variables.java",
+    "u1-watch-io":            "unit1/UserInput.java",
+    "u1-build-greetings":     "unit1/Greetings.java",
+    "u1-watch-ifelse":        "unit1/IfElse.java",
+    "u1-build-rollercoaster": "unit1/RollerCoaster.java",
+    "u1-watch-loops":         "unit1/Loops.java",
+    "u1-build-sleeptimer":    "unit1/SleepTimer.java",
+    "u1-watch-methods":       "unit1/Methods.java",
+    "u1-watch-gui":           "unit1/GuiIntro.java",
+    "u1-build-calculator":    "unit1/MyCalculator.java",
+    "u2-watch-arrays1d":      "unit2/Arrays1D.java",
+    "u2-build-integersum":    "unit2/IntegerSum.java",
+    "u2-watch-arrays2d":      "unit2/Arrays2D.java",
+    "u2-build-tictactoe":     "unit2/TicTacToe.java",
+    "u2-watch-arraylist":     "unit2/ArrayLists.java",
+    "u2-build-employee":      "unit2/EmployeeRecords.java",
+    "u3-watch-recursion":     "unit3/Recursion.java",
+    "u3-build-fraction":      "unit3/FractionReducer.java",
+    "u3-watch-binarysearch":  "unit3/BinarySearch.java",
+    "u3-build-booksearch":    "unit3/BookSearch.java",
+    "u3-watch-sorting":       "unit3/Sorting.java",
+    "u3-build-sorting":       "unit3/SortDemo.java",
+    "u3-watch-xml":           "unit3/ReadXml.java",
+    "u3-build-carsxml":       "unit3/CarsXml.java",
+    "u4-build-implement":     "unit4/FinalProject.java",
+}
+
 errors = []
 results = []
 
@@ -115,14 +154,89 @@ with sync_playwright() as p:
     check("JDK steps panel opens with visible steps",
           first_steps.locator("ol.steps-list > li").first.is_visible())
 
-    # 16. Workspace file chips: 25 coding tasks point to their starter file
+    # 16. Workspace file chips: every coding task points at a starter file that
+    #     (a) is the file we meant, (b) actually exists, (c) actually compiles.
+    #     A bare count check would pass even if two chips were swapped, so the
+    #     expected mapping is spelled out here rather than read back off the page.
     chips = page.locator(".file-chip")
-    check("25 task file chips render", chips.count() == 25)
-    greet_chip = page.locator("#card-u1-build-greetings .file-chip")
-    check("Greetings chip names its file",
-          "java-course/unit1/Greetings.java" in (greet_chip.text_content() or ""))
+    check("25 task file chips render", chips.count() == len(EXPECTED_FILES))
+
+    wrong = []
+    for tid, path in EXPECTED_FILES.items():
+        txt = (page.locator("#card-" + tid + " .file-chip").text_content() or "").strip()
+        if txt != "📂 java-course/" + path:
+            wrong.append(tid + ": " + txt + " != java-course/" + path)
+    check("every chip names its expected starter file", not wrong)
+    for w in wrong:
+        print("   chip mismatch ->", w)
+
+    check("no two tasks share a starter file",
+          len(set(EXPECTED_FILES.values())) == len(EXPECTED_FILES))
+
+    # tasks with no code to write must NOT advertise a file
+    for tid in ("u4-build-design", "u4-build-testing"):
+        check("no chip on " + tid,
+              page.locator("#card-" + tid + " .file-chip").count() == 0)
+
+    # (b) + (c): the workspace is outside this repo, so point at it explicitly.
+    if not JAVA_COURSE.is_dir():
+        check("java-course workspace found at " + str(JAVA_COURSE), False)
+    else:
+        missing, mismatched = [], []
+        for path in EXPECTED_FILES.values():
+            f = JAVA_COURSE / path
+            if not f.is_file():
+                missing.append(path)
+                continue
+            # a public class must match its filename or javac refuses to compile it
+            m = re.search(r"public\s+(?:final\s+)?(?:class|interface|enum)\s+(\w+)",
+                          f.read_text(encoding="utf-8", errors="replace"))
+            if m and m.group(1) != f.stem:
+                mismatched.append(path + " declares 'public class " + m.group(1) + "'")
+        check("every starter file exists on disk", not missing)
+        for p_ in missing:
+            print("   MISSING ->", p_)
+        check("every starter file's class matches its filename", not mismatched)
+        for p_ in mismatched:
+            print("   WON'T COMPILE ->", p_)
 
     page.screenshot(path=r"C:\Users\taylo\course-sprint\_verify_mobile.png", full_page=True)
+
+    # 17. REGRESSION: unticking a project re-locks it behind its own gate.
+    #     isLocked() exempts anything still done, so removing a project from
+    #     `done` can put it back behind an unfinished watch task -- the card has
+    #     to re-lock to match, not just when the *watch* task is the one ticked.
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.wait_for_load_state("networkidle")
+    for sel in ("#cbx-u1-watch-io", "#cbx-u1-build-greetings",   # unlock, then finish
+                "#cbx-u1-watch-io", "#cbx-u1-build-greetings"):  # untick gate, then project
+        page.eval_on_selector(sel, "el => el.click()")
+        page.wait_for_timeout(80)
+    check("unticking a project re-locks its card",
+          page.locator("#card-u1-build-greetings.locked").count() == 1)
+    check("unticking a project re-disables its checkbox",
+          page.locator("#cbx-u1-build-greetings").is_disabled())
+
+    # 18. REGRESSION: the "Next task" ring never accumulates and always clears.
+    #     .card.flash paints a *static* ring, so it must be taken back off --
+    #     under prefers-reduced-motion the pulse never runs to hide it.
+    page.eval_on_selector("#nextBtn", "el => el.click()")
+    page.wait_for_timeout(150)
+    lit = page.eval_on_selector_all(".card.flash", "els => els.map(e => e.id)")
+    check("one card flashes on Next task", len(lit) == 1)
+    if lit:
+        # finish the flashed task so Next task advances to a *different* card
+        page.eval_on_selector("#cbx-" + lit[0].replace("card-", ""), "el => el.click()")
+        page.wait_for_timeout(80)
+        page.eval_on_selector("#nextBtn", "el => el.click()")
+        page.wait_for_timeout(150)
+        check("the previous card's ring is cleared, not stacked",
+              page.locator(".card.flash").count() == 1)
+        page.wait_for_timeout(1700)  # past the 1.3s pulse
+        check("the ring clears itself once the pulse ends",
+              page.locator(".card.flash").count() == 0)
+
     browser.close()
 
 print("\n=== VERIFICATION RESULTS ===")
