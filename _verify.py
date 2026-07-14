@@ -1,9 +1,14 @@
 import os
 import pathlib
 import re
+import sys
 from playwright.sync_api import sync_playwright
 
-URL = pathlib.Path(r"C:\Users\taylo\course-sprint\index.html").as_uri()
+# Verify the index.html sitting next to THIS script, not a fixed absolute path --
+# otherwise a run from a clone or a git worktree silently checks a different copy.
+HERE = pathlib.Path(__file__).resolve().parent
+URL = (HERE / "index.html").as_uri()
+SHOT = HERE / "_verify_mobile.png"
 
 # The starter-file workspace lives OUTSIDE this repo, so it has to be named.
 # There is more than one copy of java-course on this machine; this is the one
@@ -200,7 +205,7 @@ with sync_playwright() as p:
         for p_ in mismatched:
             print("   WON'T COMPILE ->", p_)
 
-    page.screenshot(path=r"C:\Users\taylo\course-sprint\_verify_mobile.png", full_page=True)
+    page.screenshot(path=str(SHOT), full_page=True)
 
     # 17. REGRESSION: unticking a project re-locks it behind its own gate.
     #     isLocked() exempts anything still done, so removing a project from
@@ -250,3 +255,5 @@ if errors:
     for e in errors:
         print("  ", e)
 print("\nOVERALL:", "ALL PASS" if allpass else "SOME FAILED")
+# Fail loudly: a caller checking the exit status must not see a red run as green.
+sys.exit(0 if allpass else 1)

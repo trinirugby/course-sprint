@@ -217,6 +217,7 @@
 
   footer{color:var(--muted);font-size:.78rem;text-align:center;padding:26px 16px 10px;}
   footer .reset{color:var(--muted);text-decoration:underline;background:none;border:0;cursor:pointer;font:inherit;}
+  .storage-warn{color:#FBBF77;font-weight:600;}
 
   @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
   @keyframes pulse{0%{box-shadow:0 0 0 3px var(--teal),0 0 30px rgba(45,212,191,.7)}100%{box-shadow:0 0 0 3px rgba(45,212,191,0),0 0 0 rgba(45,212,191,0)}}
@@ -237,7 +238,7 @@
       <div class="dash-row">
         <div>
           <h1>Course Sprint</h1>
-          <p class="dash-sub" id="dashSub">Loading your run…</p>
+          <p class="dash-sub" id="dashSub" aria-live="polite">Loading your run…</p>
         </div>
         <div class="dash-pct" id="overallPct">0%</div>
       </div>
@@ -246,10 +247,10 @@
       <a class="playlist-link" href="https://www.youtube.com/playlist?list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" target="_blank" rel="noopener noreferrer">📺 Course playlist · Bro Code Java ↗</a>
     </header>
 
-    <main class="units" id="units" aria-live="polite"></main>
+    <main class="units" id="units"></main>
 
     <footer>
-      Progress saves on this device only.
+      <span id="storageNote">Progress saves on this device only.</span>
       <button class="reset" id="resetBtn" type="button">Reset all progress</button>
     </footer>
   </div>
@@ -695,16 +696,39 @@
   const byId = {};
   TASKS.forEach(function(t){ byId[t.id] = t; });
 
+  // If the browser refuses localStorage (private mode, storage disabled, some
+  // file:// contexts), say so once instead of pretending the ticks were saved --
+  // the footer otherwise promises persistence that isn't happening.
+  var storageWarned = false;
+  function warnStorageUnavailable(){
+    if(storageWarned) return;
+    storageWarned = true;
+    var note = document.getElementById("storageNote");
+    if(note){
+      note.textContent = "⚠ This browser is blocking saved data — progress will be lost when you close the tab.";
+      note.classList.add("storage-warn");
+    }
+  }
+
   function loadDone(){
+    var raw;
     try{
-      var raw = localStorage.getItem(STORE_KEY);
-      if(!raw) return new Set();
+      raw = localStorage.getItem(STORE_KEY);
+    }catch(e){
+      warnStorageUnavailable();
+      return new Set();
+    }
+    if(!raw) return new Set();
+    // A corrupt payload is not a storage failure: reset quietly and move on.
+    try{
       var arr = JSON.parse(raw);
       return new Set(Array.isArray(arr) ? arr : []);
     }catch(e){ return new Set(); }
   }
   function saveDone(){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(done))); }catch(e){}
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(done)));
+    }catch(e){ warnStorageUnavailable(); }
   }
   var done = loadDone();
 
