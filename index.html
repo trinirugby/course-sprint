@@ -217,6 +217,7 @@
 
   footer{color:var(--muted);font-size:.78rem;text-align:center;padding:26px 16px 10px;}
   footer .reset{color:var(--muted);text-decoration:underline;background:none;border:0;cursor:pointer;font:inherit;}
+  .storage-warn{color:#FBBF77;font-weight:600;}
 
   @keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.18)}100%{transform:scale(1)}}
   @keyframes pulse{0%{box-shadow:0 0 0 3px var(--teal),0 0 30px rgba(45,212,191,.7)}100%{box-shadow:0 0 0 3px rgba(45,212,191,0),0 0 0 rgba(45,212,191,0)}}
@@ -237,7 +238,7 @@
       <div class="dash-row">
         <div>
           <h1>Course Sprint</h1>
-          <p class="dash-sub" id="dashSub">Loading your run…</p>
+          <p class="dash-sub" id="dashSub" aria-live="polite">Loading your run…</p>
         </div>
         <div class="dash-pct" id="overallPct">0%</div>
       </div>
@@ -246,10 +247,10 @@
       <a class="playlist-link" href="https://www.youtube.com/playlist?list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" target="_blank" rel="noopener noreferrer">📺 Course playlist · Bro Code Java ↗</a>
     </header>
 
-    <main class="units" id="units" aria-live="polite"></main>
+    <main class="units" id="units"></main>
 
     <footer>
-      Progress saves on this device only.
+      <span id="storageNote">Progress saves on this device only.</span>
       <button class="reset" id="resetBtn" type="button">Reset all progress</button>
     </footer>
   </div>
@@ -308,6 +309,7 @@
 
     { id:"u1-watch-variables", unit:1, lesson:"Variables & Types", type:"watch",
       title:"Learn variables & data types",
+      file:"unit1/Variables.java",
       resource:{ label:"Playlist #2 · Java variables", url:"https://www.youtube.com/watch?v=TGVLmr194DI&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (it opens inside the course playlist).",
@@ -318,6 +320,7 @@
 
     { id:"u1-watch-io", unit:1, lesson:"Input & Output", type:"watch",
       title:"Learn input & output (Scanner, println)",
+      file:"unit1/UserInput.java",
       resource:{ label:"Playlist #3 · User input in Java", url:"https://www.youtube.com/watch?v=RAthlOQUMkc&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (opens in the playlist).",
@@ -327,10 +330,11 @@
       ] },
     { id:"u1-build-greetings", unit:1, lesson:"Input & Output", type:"build",
       title:"Project: Greetings — read a name, print a greeting",
+      file:"unit1/Greetings.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "In VS Code: File → New File, then Save As <code>Greetings.java</code> (the file name MUST match the class name).",
-        "Type the shell: <code>public class Greetings { public static void main(String[] args) { } }</code>",
+        "Open the starter file shown above in VS Code (a Java file name must always match the class inside it — that's why it's named this way).",
+        "It already has the class, <code>main</code>, and a Scanner wired up. Your job is the <code>// TODO</code> lines.",
         "Inside main: make a Scanner, print 'What is your name?', and read the answer with <code>nextLine()</code>.",
         "Print a greeting using the name, e.g. <code>System.out.println(\"Hello, \" + name + \"!\");</code>",
         "Click the Run ▶ button that appears above <code>main</code>, type your name, and check the output.",
@@ -338,6 +342,7 @@
 
     { id:"u1-watch-ifelse", unit:1, lesson:"If / Else", type:"watch",
       title:"Learn if / else conditionals",
+      file:"unit1/IfElse.java",
       resource:{ label:"Playlist #7 · Java if statements", url:"https://www.youtube.com/watch?v=Q_ll-EKocuI&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (opens in the playlist).",
@@ -347,9 +352,10 @@
       ] },
     { id:"u1-build-rollercoaster", unit:1, lesson:"If / Else", type:"build",
       title:"Project: Roller Coaster Ride — height check with if/else",
+      file:"unit1/RollerCoaster.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>RollerCoaster.java</code> with the class + main shell (file name matches the class name).",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Ask the user for their height in cm and read it as an int with the Scanner.",
         "Use if / else: if height is at least 140, print 'You can ride!', otherwise print 'Sorry, you're too short.'",
         "Add an <code>else if</code> band for extra practice (e.g. a VIP height).",
@@ -358,6 +364,7 @@
 
     { id:"u1-watch-loops", unit:1, lesson:"Loops", type:"watch",
       title:"Learn loops (while & for)",
+      file:"unit1/Loops.java",
       resource:{ label:"Playlist #21 · Java while loops (for loops follow)", url:"https://www.youtube.com/watch?v=ZjHJrmYknrk&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above. The NEXT video in the playlist covers for-loops — watch both.",
@@ -367,9 +374,10 @@
       ] },
     { id:"u1-build-sleeptimer", unit:1, lesson:"Loops", type:"build",
       title:"Project: Sleep Timer — count down with a loop",
+      file:"unit1/SleepTimer.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>SleepTimer.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Ask the user for a number of seconds and read it as an int.",
         "Use a <code>for</code> loop counting DOWN from that number to 1, printing each number.",
         "Optional: add <code>Thread.sleep(1000);</code> inside the loop to pause 1 second each time — VS Code will offer to add 'throws InterruptedException' to main; accept it.",
@@ -378,6 +386,7 @@
 
     { id:"u1-watch-methods", unit:1, lesson:"Methods", type:"watch",
       title:"Learn methods",
+      file:"unit1/Methods.java",
       resource:{ label:"Playlist #26 · Methods in Java", url:"https://www.youtube.com/watch?v=JKecvKiNX2I&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (opens in the playlist).",
@@ -388,6 +397,7 @@
 
     { id:"u1-watch-gui", unit:1, lesson:"Intro to GUI", type:"watch",
       title:"Intro to GUI (Java Swing)",
+      file:"unit1/GuiIntro.java",
       resource:{ label:"Bro Code — Java GUI (Swing) · not in the playlist", url:"https://www.youtube.com/watch?v=7GaAW-DdPuI" },
       steps:[
         "Click the video link above (this one is OUTSIDE the playlist).",
@@ -397,6 +407,7 @@
       ] },
     { id:"u1-build-calculator", unit:1, lesson:"Intro to GUI", type:"build",
       title:"Project: My Calculator — GUI calc (fix the decimal button!)",
+      file:"unit1/MyCalculator.java",
       resource:{ label:"GUI project — VS Code (hand-code Swing) or NetBeans for the visual builder", url:null },
       steps:[
         "This is a GUI project. Fastest path: open NetBeans → File → New Project → Java with Ant → Java Application, then use the GUI builder to drag buttons onto a window.",
@@ -409,6 +420,7 @@
     /* ===== UNIT 2 — Arrays / Game Design ===== */
     { id:"u2-watch-arrays1d", unit:2, lesson:"1D Arrays", type:"watch",
       title:"Learn 1D arrays",
+      file:"unit2/Arrays1D.java",
       resource:{ label:"Playlist #31 · Java arrays", url:"https://www.youtube.com/watch?v=9dr2mHYYoug&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (opens in the playlist).",
@@ -418,9 +430,10 @@
       ] },
     { id:"u2-build-integersum", unit:2, lesson:"1D Arrays", type:"build",
       title:"Project: Integer Sum — total the values in an array",
+      file:"unit2/IntegerSum.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>IntegerSum.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Make an int array of numbers, e.g. <code>int[] nums = {4, 8, 15, 16, 23, 42};</code>",
         "Make <code>int total = 0;</code> then use a for loop to add every element to <code>total</code>.",
         "Print the total and double-check it by adding the numbers by hand.",
@@ -428,6 +441,7 @@
 
     { id:"u2-watch-arrays2d", unit:2, lesson:"2D Arrays", type:"watch",
       title:"Learn 2D arrays",
+      file:"unit2/Arrays2D.java",
       resource:{ label:"Playlist #35 · Java 2D arrays", url:"https://www.youtube.com/watch?v=Qf3Nczxm2AY&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (opens in the playlist).",
@@ -437,9 +451,10 @@
       ] },
     { id:"u2-build-tictactoe", unit:2, lesson:"2D Arrays", type:"build",
       title:"Project: Tic Tac Toe — 2D-array game board",
+      file:"unit2/TicTacToe.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>TicTacToe.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Make a 3×3 board: <code>char[][] board = new char[3][3];</code> and fill every cell with '-' using nested loops.",
         "Write a method that prints the board as 3 rows.",
         "Let two players take turns: read a row and column, then place 'X' or 'O' in that cell.",
@@ -448,6 +463,7 @@
 
     { id:"u2-watch-arraylist", unit:2, lesson:"ArrayLists", type:"watch",
       title:"Learn ArrayLists",
+      file:"unit2/ArrayLists.java",
       resource:{ label:"Playlist #56 · Java ArrayLists", url:"https://www.youtube.com/watch?v=wsTSREgCE5E&list=PLZPZq0r_RZOOj_NOZYq_R2PECIMglLemc" },
       steps:[
         "Click the video link above (opens in the playlist).",
@@ -457,9 +473,10 @@
       ] },
     { id:"u2-build-employee", unit:2, lesson:"ArrayLists", type:"build",
       title:"Project: Employee Records — store records in an ArrayList",
+      file:"unit2/EmployeeRecords.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>EmployeeRecords.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Make an <code>ArrayList<String></code> of employee names (or make an Employee class with name + id for extra credit).",
         "Add a few employees with <code>.add(...)</code>, then print them all with a loop.",
         "Add a menu in a while loop: let the user Add, Remove, or List employees until they choose Quit.",
@@ -487,6 +504,7 @@
     /* ===== UNIT 3 — Advanced Java ===== */
     { id:"u3-watch-recursion", unit:3, lesson:"Recursion", type:"watch",
       title:"Learn recursion",
+      file:"unit3/Recursion.java",
       resource:{ label:"Coding with John — Recursion full tutorial · not in the playlist", url:"https://www.youtube.com/watch?v=k-7jJP7QFEM" },
       steps:[
         "Click the video link above (this one is OUTSIDE the playlist).",
@@ -496,9 +514,10 @@
       ] },
     { id:"u3-build-fraction", unit:3, lesson:"Recursion", type:"build",
       title:"Project: Fraction Reducer — reduce fractions with recursion",
+      file:"unit3/FractionReducer.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>FractionReducer.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Ask for a numerator and a denominator (two ints).",
         "Write a recursive method: <code>static int gcd(int a, int b){ return b == 0 ? a : gcd(b, a % b); }</code>",
         "Divide both numbers by the gcd and print the reduced fraction (e.g. 8/12 → 2/3).",
@@ -507,6 +526,7 @@
 
     { id:"u3-watch-binarysearch", unit:3, lesson:"Binary Search", type:"watch",
       title:"Learn binary search",
+      file:"unit3/BinarySearch.java",
       resource:{ label:"Bro Code — Binary Search in 10 minutes · not in the playlist", url:"https://www.youtube.com/watch?v=xrMppTpoqdw" },
       steps:[
         "Click the video link above (OUTSIDE the playlist).",
@@ -516,9 +536,10 @@
       ] },
     { id:"u3-build-booksearch", unit:3, lesson:"Binary Search", type:"build",
       title:"Project: Book Search — find a title with binary search",
+      file:"unit3/BookSearch.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>BookSearch.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Make a SORTED String array of book titles (alphabetical order is required for binary search).",
         "Ask the user for a title to find.",
         "Implement binary search with <code>low</code>, <code>high</code>, and <code>mid</code> to find the title's index, or report 'not found'.",
@@ -527,6 +548,7 @@
 
     { id:"u3-watch-sorting", unit:3, lesson:"Sorting", type:"watch",
       title:"Learn sorting routines",
+      file:"unit3/Sorting.java",
       resource:{ label:"Bro Code — Bubble Sort in 7 minutes · not in the playlist", url:"https://www.youtube.com/watch?v=Dv4qLJcxus8" },
       steps:[
         "Click the video link above (OUTSIDE the playlist).",
@@ -536,9 +558,10 @@
       ] },
     { id:"u3-build-sorting", unit:3, lesson:"Sorting", type:"build",
       title:"Project: implement a sorting routine",
+      file:"unit3/SortDemo.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
-        "New file <code>SortDemo.java</code> with the class + main shell.",
+        "Open the starter file shown above in VS Code — the class + main shell is already there, with <code>// TODO</code> lines to fill in.",
         "Make an UNSORTED int array.",
         "Implement bubble sort: nested for loops that swap <code>array[j]</code> and <code>array[j+1]</code> when they're out of order.",
         "Print the array BEFORE and AFTER sorting to prove it works.",
@@ -546,6 +569,7 @@
 
     { id:"u3-watch-xml", unit:3, lesson:"XML", type:"watch",
       title:"Reading XML in Java",
+      file:"unit3/ReadXml.java",
       resource:{ label:"Read an XML file in Java (DOM parser) · not in the playlist", url:"https://www.youtube.com/watch?v=Ejb91k2nlRI" },
       steps:[
         "Click the video link above (OUTSIDE the playlist).",
@@ -555,6 +579,7 @@
       ] },
     { id:"u3-build-carsxml", unit:3, lesson:"XML", type:"build",
       title:"Project: cars.xml GUI — load car data from XML",
+      file:"unit3/CarsXml.java",
       resource:{ label:"GUI project — VS Code (hand-code Swing) or NetBeans for the visual builder", url:null },
       steps:[
         "Make a file <code>cars.xml</code> with a few <code><car></code> entries (make, model, year).",
@@ -622,6 +647,7 @@
       ] },
     { id:"u4-build-implement", unit:4, lesson:"Final Summative Project", type:"build",
       title:"Implementation — build your project",
+      file:"unit4/FinalProject.java",
       resource:{ label:"Build it in VS Code", url:null },
       steps:[
         "In VS Code, create your project file(s) and the main method.",
@@ -649,35 +675,6 @@
       ] },
   ];
 
-  // Each task that involves writing/running code maps to a ready-made starter file
-  // in the local "java-course" workspace (see the folder created on this device).
-  const FILES = {
-    "u1-watch-variables":"unit1/Variables.java",
-    "u1-watch-io":"unit1/UserInput.java",
-    "u1-build-greetings":"unit1/Greetings.java",
-    "u1-watch-ifelse":"unit1/IfElse.java",
-    "u1-build-rollercoaster":"unit1/RollerCoaster.java",
-    "u1-watch-loops":"unit1/Loops.java",
-    "u1-build-sleeptimer":"unit1/SleepTimer.java",
-    "u1-watch-methods":"unit1/Methods.java",
-    "u1-watch-gui":"unit1/GuiIntro.java",
-    "u1-build-calculator":"unit1/MyCalculator.java",
-    "u2-watch-arrays1d":"unit2/Arrays1D.java",
-    "u2-build-integersum":"unit2/IntegerSum.java",
-    "u2-watch-arrays2d":"unit2/Arrays2D.java",
-    "u2-build-tictactoe":"unit2/TicTacToe.java",
-    "u2-watch-arraylist":"unit2/ArrayLists.java",
-    "u2-build-employee":"unit2/EmployeeRecords.java",
-    "u3-watch-recursion":"unit3/Recursion.java",
-    "u3-build-fraction":"unit3/FractionReducer.java",
-    "u3-watch-binarysearch":"unit3/BinarySearch.java",
-    "u3-build-booksearch":"unit3/BookSearch.java",
-    "u3-watch-sorting":"unit3/Sorting.java",
-    "u3-build-sorting":"unit3/SortDemo.java",
-    "u3-watch-xml":"unit3/ReadXml.java",
-    "u3-build-carsxml":"unit3/CarsXml.java",
-    "u4-build-implement":"unit4/FinalProject.java",
-  };
 
   const UNITS = [
     { n:1, title:"Basic Programming" },
@@ -699,16 +696,39 @@
   const byId = {};
   TASKS.forEach(function(t){ byId[t.id] = t; });
 
+  // If the browser refuses localStorage (private mode, storage disabled, some
+  // file:// contexts), say so once instead of pretending the ticks were saved --
+  // the footer otherwise promises persistence that isn't happening.
+  var storageWarned = false;
+  function warnStorageUnavailable(){
+    if(storageWarned) return;
+    storageWarned = true;
+    var note = document.getElementById("storageNote");
+    if(note){
+      note.textContent = "⚠ This browser is blocking saved data — progress will be lost when you close the tab.";
+      note.classList.add("storage-warn");
+    }
+  }
+
   function loadDone(){
+    var raw;
     try{
-      var raw = localStorage.getItem(STORE_KEY);
-      if(!raw) return new Set();
+      raw = localStorage.getItem(STORE_KEY);
+    }catch(e){
+      warnStorageUnavailable();
+      return new Set();
+    }
+    if(!raw) return new Set();
+    // A corrupt payload is not a storage failure: reset quietly and move on.
+    try{
       var arr = JSON.parse(raw);
       return new Set(Array.isArray(arr) ? arr : []);
     }catch(e){ return new Set(); }
   }
   function saveDone(){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(done))); }catch(e){}
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(Array.from(done)));
+    }catch(e){ warnStorageUnavailable(); }
   }
   var done = loadDone();
 
@@ -763,11 +783,12 @@
     return '<span class="res res-muted">'+esc(r.label)+'</span>';
   }
 
+  // Coding tasks name a ready-made starter file in the local "java-course"
+  // workspace. Tasks with no code to write (u4 design/testing) have no file.
   function fileHtml(t){
-    var f = FILES[t.id];
-    if(!f) return "";
+    if(!t.file) return "";
     return '<span class="file-chip" title="Open this file in your java-course workspace">'+
-             '📂 java-course/'+esc(f)+
+             '📂 java-course/'+esc(t.file)+
            '</span>';
   }
 
@@ -896,9 +917,10 @@
     var card = document.getElementById("card-"+id);
     if(card) card.classList.toggle("done", checked);
 
-    if(t.type === "watch" || t.type === "read"){
-      refreshLessonLocks(t.unit, t.lesson);
-    }
+    // Re-derive the lesson's locks on EVERY tick, not just watch/read ones:
+    // isLocked() exempts any task that is done, so unticking a project can put
+    // it back behind its own gate and the card has to re-lock to match.
+    refreshLessonLocks(t.unit, t.lesson);
     updateProgress();
   }
 
@@ -914,6 +936,24 @@
     }
   });
 
+  // .flash paints a static ring on top of the pulse, so it has to be taken off
+  // again: at most one card ever carries it, and a timer always clears it. The
+  // timer (not animationend) is what clears it because prefers-reduced-motion
+  // kills the animation outright -- animationend would never fire and the ring
+  // would stay lit forever.
+  var flashTimer = null;
+  function clearFlash(){
+    var lit = unitsEl.querySelectorAll(".card.flash");
+    for(var i=0;i<lit.length;i++) lit[i].classList.remove("flash");
+  }
+  function flashCard(card){
+    clearTimeout(flashTimer);
+    clearFlash();
+    void card.offsetWidth; // force reflow so the animation restarts on repeat clicks
+    card.classList.add("flash");
+    flashTimer = setTimeout(clearFlash, 1500); // just past the 1.3s pulse
+  }
+
   document.getElementById("nextBtn").addEventListener("click", function(){
     var t = nextTask();
     if(!t) return;
@@ -922,10 +962,7 @@
     var card = document.getElementById("card-"+t.id);
     if(card){
       card.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "center" });
-      card.classList.remove("flash");
-      // force reflow so the animation restarts on repeat clicks
-      void card.offsetWidth;
-      card.classList.add("flash");
+      flashCard(card);
     }
   });
 
